@@ -399,6 +399,8 @@ final class Limiter: ObservableObject {
     @Published var earnedToday: Int            // video + quiz challenges passed today (max 2)
     @Published var earnLog: [String]           // his "explain it" answers, for the parent to read
     @Published var funMin: Int { didSet { d.set(funMin, forKey: "funMin"); changed() } }
+    // Parent option: no entertainment at all. Fun videos are blocked outright and fun time can't be earned.
+    @Published var noFunVideos: Bool { didSet { d.set(noFunVideos, forKey: "noFunVideos"); changed() } }
     // Saturday + Sunday use these instead.
     @Published var weekendFunMin: Int { didSet { d.set(weekendFunMin, forKey: "weekendFunMin"); changed() } }
     @Published var weekendDailyMin: Int { didSet { d.set(weekendDailyMin, forKey: "weekendDailyMin"); changed() } }
@@ -442,7 +444,7 @@ final class Limiter: ObservableObject {
         d.register(defaults: kScheduleDefaults)
         d.register(defaults: [
             "enabled": true, "dailyMin": 60, "sessionMin": 30, "lockoutMin": 30,
-            "filterOn": true,
+            "filterOn": true, "noFunVideos": false,
             "allowedCats": ["Education", "Science & Technology", "Music", "Howto & Style", "Pets & Animals",
                             "Autos & Vehicles", "Travel & Events"],
             "allowChannels": "", "blockChannels": "",
@@ -458,6 +460,7 @@ final class Limiter: ObservableObject {
         earnedToday = d.integer(forKey: "earnedToday")
         earnLog = d.stringArray(forKey: "earnLog") ?? []
         funMin = d.integer(forKey: "funMin")
+        noFunVideos = d.bool(forKey: "noFunVideos")
         weekendFunMin = d.integer(forKey: "weekendFunMin")
         weekendDailyMin = d.integer(forKey: "weekendDailyMin")
         weekendSessionMin = d.integer(forKey: "weekendSessionMin")
@@ -505,9 +508,9 @@ final class Limiter: ObservableObject {
     var dailyLimit: Double { Double(dailyMinToday * 60) + dailyBonus }
     var sessionLimit: Double { Double(sessionMinToday * 60) + sessionBonus }
     var timeLeft: Double { max(0, min(dailyLimit - dailySec, sessionLimit - sessionSec)) }
-    var funLimit: Double { Double((funMinToday + earnedToday * kEarnMinutes) * 60) }
+    var funLimit: Double { noFunVideos ? 0 : Double((funMinToday + earnedToday * kEarnMinutes) * 60) }
     var funLeft: Double { max(0, funLimit - funSec) }
-    var canEarn: Bool { earnedToday < kMaxEarnsPerDay }
+    var canEarn: Bool { !noFunVideos && earnedToday < kMaxEarnsPerDay }
     /// Smooth per-second countdowns for the on-screen timer (state itself updates every 5 s).
     var liveTimeLeft: Double { max(0, timeLeft - (watching ? now - lastTickAt : 0)) }
     var liveFunLeft: Double { max(0, funLeft - (watchingFun ? now - lastTickAt : 0)) }
@@ -593,6 +596,7 @@ final class Limiter: ObservableObject {
 
         // Entertainment ("fun") time
         guard let (fb, fu) = funTab, !isLocked, let fid = videoID(fu) else { return }
+        if noFunVideos, let v = verdicts[fid] { watchingFun = false; blockVideo(v, in: fb, mode: "nope"); return }
         if !inFunWindow, let v = verdicts[fid] {      // 8:30 PM: fun time is over for today
             watchingFun = false
             blockVideo(v, in: fb, mode: "notnow")
@@ -795,7 +799,8 @@ final class Limiter: ObservableObject {
         case .learning: return
         case .blocked: blockVideo(v, in: b, mode: "nope")
         case .fun:
-            if !inFunWindow { blockVideo(v, in: b, mode: "notnow") }
+            if noFunVideos { blockVideo(v, in: b, mode: "nope") }
+            else if !inFunWindow { blockVideo(v, in: b, mode: "notnow") }
             else if funLeft <= 0 { blockVideo(v, in: b, mode: "funover") }
             else if !approvedFun.contains(v.id) {
                 _ = closeTabs(runningBrowsers(), matching: v.id)
@@ -1361,12 +1366,13 @@ struct ControlsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle("Only allow learning videos", isOn: $m.filterOn).font(.headline)
+                Toggle("🚫 No fun (entertainment) videos at all", isOn: $m.noFunVideos).disabled(!m.filterOn)
                 VStack(alignment: .leading, spacing: 4) {
                     Stepper("🎉 Fun (entertainment) time: \(m.funMin) min a day", value: $m.funMin, in: 0...180, step: 5)
                     Stepper("🎉 Weekend fun time: \(m.weekendFunMin) min a day", value: $m.weekendFunMin, in: 0...300, step: 10)
                     Text("Fun time used today: \(fmt(m.funSec)) of \(Int(m.funLimit / 60)) min · earned today: \(m.earnedToday) of \(kMaxEarnsPerDay) (+\(kEarnMinutes) min each)")
                         .font(.caption).foregroundColor(.secondary)
-                }.disabled(!m.filterOn)
+                }.disabled(!m.filterOn || m.noFunVideos)
                 Text("Allowed kinds of videos").font(.subheadline).bold()
                 LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 6) {
                     ForEach(allCategories, id: \.self) { c in
