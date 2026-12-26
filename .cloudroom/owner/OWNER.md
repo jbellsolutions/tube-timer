@@ -2,7 +2,7 @@
 status: active
 deadline_epoch: 1798855200
 last_pulse_epoch: 1798295349
-last_head: 3a37cef9463d62fdbcb553d1ae1f66bd49422d2c
+last_head: 6290c7a07673751d16c09dc8702063e065468aab
 work_in_flight: 0
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
