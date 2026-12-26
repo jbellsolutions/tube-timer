@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Earn fun time</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Earn fun time</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#0b1a2e;color:#fff;font-family:"Menlo","Courier New",monospace;user-select:none;-webkit-user-select:none}
@@ -27,6 +27,15 @@ h1{margin:0;font-size:clamp(30px,4vw,54px);color:#ffd000;text-shadow:4px 4px 0 #
 #done{display:none;position:fixed;inset:0;background:#0b1a2ef2;z-index:9;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 #done h2{font-size:clamp(40px,6vw,80px);color:#ffd000;margin:0;text-shadow:5px 5px 0 #000}
 #done p{font-size:22px}
+
+/* Phones (the iPhone app) */
+@media (max-width:700px){
+  #wrap{flex-direction:column;align-items:stretch;padding:max(54px,calc(env(safe-area-inset-top) + 44px)) 14px 40px}
+  #left{align-self:center}
+  #right{max-width:100%}
+  h1{font-size:30px}#sub{font-size:14px}#lock{font-size:15px}
+  #later{top:max(10px,env(safe-area-inset-top))}
+}
 </style></head>
 <body>
 <button id="later">✖ Not now</button>
@@ -58,9 +67,9 @@ $("later").onclick = () => send("cancel", "");
 
 // Video (plays inside this screen, so it doesn't count as YouTube time)
 const box = $("video");
-const h = Math.min(innerHeight * 0.78, 700);
+const h = innerWidth < 700 ? innerHeight * 0.55 : Math.min(innerHeight * 0.78, 700);
 if (c.vertical) { box.style.height = h + "px"; box.style.width = (h * 9 / 16) + "px"; }
-else { box.style.width = Math.min(innerWidth * 0.5, 720) + "px"; box.style.aspectRatio = "16/9"; }
+else { box.style.width = (innerWidth < 700 ? innerWidth - 40 : Math.min(innerWidth * 0.5, 720)) + "px"; box.style.aspectRatio = "16/9"; }
 box.querySelector("iframe").src = `https://www.youtube-nocookie.com/embed/${c.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
 $("vtitle").textContent = `${c.title} · ${c.channel}`;
 
