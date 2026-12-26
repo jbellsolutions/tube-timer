@@ -70,3 +70,4 @@ active · Next: get CI green · On track? yes
 - 03:03 UTC: run 51886880106 cancelled by my README push (concurrency). Waiting on 51887442773. Lesson: ignore *.md in workflow paths.
 - 03:16 UTC: run 51887442773 never got an arm64 runner (2nd capacity failure). Switched to macos-15-intel, ignore *.md.
 - 03:39 UTC: Intel run 51889188711: build OK, 16/16 core tests pass; UI runner timed out waiting for accessibility (slow sim). Added sim pre-boot, build-for-testing split, retry once.
+- 04:19 UTC: run 51891670799 (Intel): first-run test PASSED; kid-screens failed (20s preview auto-closed before the slow sim showed it); locked + parent tests reached screenshots; log was truncated by tail. Reviewed YouTube home + parent controls screenshots: good. Fix: pin previews in test mode, longer waits, full log artifact.

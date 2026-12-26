@@ -265,7 +265,8 @@ final class AppModel: ObservableObject {
             "songs": content.songs.shuffled(),
             "musicSeconds": kPartyMusicSeconds,
         ])
-        if preview { DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in if self?.screen == .party { self?.hideScreen() } } }
+        let pinned = ProcessInfo.processInfo.arguments.contains("-preview")   // screenshots/tests: keep it up
+        if preview && !pinned { DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in if self?.screen == .party { self?.hideScreen() } } }
     }
 
     func showNope(_ v: VideoInfo, mode: BlockMode, preview: Bool = false) {

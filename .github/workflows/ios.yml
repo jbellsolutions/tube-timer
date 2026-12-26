@@ -40,7 +40,8 @@ jobs:
           xcodebuild build-for-testing -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO | tail -20
           xcodebuild test-without-building -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" \
             -resultBundlePath ../TestResults.xcresult \
-            -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO | tail -200
+            -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO \
+            | tee ../xcodebuild.log | grep -E "Test Case .*(passed|failed)|error:|\*\* |Failing tests|^\s+TubeTimer"
       - name: Export screenshots
         if: always()
         run: |
@@ -51,7 +52,9 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: screenshots
+          path: |
+            screenshots
+            xcodebuild.log
 
   testflight:
     needs: test
