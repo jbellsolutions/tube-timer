@@ -3,7 +3,7 @@ status: active
 deadline_epoch: 1798855200
 last_pulse_epoch: 1798254035
 last_head: 80b4f22bf54e135d322884141d40399ebe5f79af
-work_in_flight: 2
+work_in_flight: 1
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
 pulse_loop_id: ff3ce5bc-b2ab-43d1-beba-6049570af1af
@@ -50,10 +50,10 @@ active · Next: act on fresh-eyes review; TestFlight waits on the user's App Sto
 - M3 blocked on user: App Store Connect API key + app record.
 
 ## Work in flight
-- Fresh-eyes reviewer child cr_child_05624259c1c9e15377fea472 (shared sandbox, read-only), started 06:35 UTC.
 - CI run for 'tidy channel name' commit.
 
 ## Parked questions
+- TestFlight age rule (raised by review): testers need their own Apple Account and Apple sets age limits; the kid may be under 13. Default: install via the parent's Apple Account in the TestFlight app on the kid's phone. Ad hoc install is the fallback. Reversible; tell the user.
 - Intake (asked 2026-12-26 02:40 UTC, decide-by 2026-12-27 14:00 UTC, reversible, defaults apply): deadline 2027-01-02; TestFlight for family (not App Store); iPhone only, iOS 16+; bundle id com.tubetimer.mobile; status via Loops review + push.
 - App Store Connect API key (Issuer ID, Key ID, .p8) + Team ID as GitHub secrets, and creating the app record for bundle id com.tubetimer.mobile. Default: none (can't proceed to TestFlight without it). Not reversible-by-owner.
 
@@ -63,6 +63,8 @@ active · Next: act on fresh-eyes review; TestFlight waits on the user's App Sto
 - 2026-12-26 owner-default: AI filter uses claude-haiku-5-5 (cheaper) instead of the Mac's Opus.
 
 ## Later
+- Scheduled TestFlight rebuild every ~80 days (builds expire after 90).
+- Port the bedtime-override fix to the Mac app.
 - Family Controls / Screen Time API integration (needs Apple entitlement request).
 - Remote control from parent's phone (phone-app branch relay).
 - App Store public release.
@@ -80,3 +82,4 @@ active · Next: act on fresh-eyes review; TestFlight waits on the user's App Sto
 - 05:06 UTC: run 51895813417: 3/5 UI tests PASS incl. real YouTube video from blocked channel stopped (page fallback works despite bot check), first-run, parent PIN. Kid-screens timed out reading the animated page's huge accessibility tree on slow Intel sim; locked test then couldn't relaunch. Fix: pages report a 'ready' headline marker; test previews hide web AX.
 - 06:16 UTC: Intel run 51900678992 hit the 75-min timeout: slow sim snowballed (8/9 failed, launches timed out). Intel abandoned (also unsupported by Homebrew). Back to arm64 macos-15; tests that don't need YouTube skip loading it (-noYouTube).
 - 2026-12-26 06:35 UTC: CI GREEN on arm64 (run 51908009984): 5/5 UI tests incl. real MrBeast video stopped via page fallback. Screenshots reviewed; fixed 'Go to channel MrBeast MrBeast is .' text. PR #2 opened. Fresh-eyes reviewer spawned.
+- 2026-12-26 06:55 UTC: Fresh-eyes review returned 12 findings, all checked against the code and fixed: timer stopped while scrolling, google.com escape hatch, Off still paused videos during locks, quiz survived bedtime, parent controls stayed open in background, PIN lockout reset on force-quit, fallback could read the previous video, full-screen hid kid screens, missing PrivacyInfo.xcprivacy, Xcode 16 SDK too old for upload (→ macos-26/Xcode 26.6), archive signing (→ unsigned archive + cloud signing at export, key needs Admin). CI running on fb376dc.
