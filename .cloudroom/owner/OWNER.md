@@ -1,0 +1,60 @@
+<!-- owner-state
+status: active
+deadline_epoch: 1798855200
+last_pulse_epoch: 1798251600
+last_head:
+work_in_flight: 1
+next_decide_by_epoch: 0
+max_quiet_hours: 6
+pulse_loop_id:
+inbox_loop_id:
+worker_loop_ids:
+-->
+# Tube Timer for iPhone — owner charter
+
+## Outcome
+A native iPhone app ("Tube Timer") the parent installs on the kid's iPhone through TestFlight. Kids watch YouTube inside the app, and it applies the Mac app's rules: counts only real watching, sitting limit + dance-party break, daily limit, fun-time allowance, learning/fun/blocked filter, "Ah ah ah" screen with suggestions, earn-time quizzes, bedtime, parent PIN.
+
+## Context
+- Repo: github.com/jbellsolutions/tube-timer (public). Work branch: room/build-tube-timer-iphone-app-3sfh. Mac app: app/main.swift. Website: tube-timer.up.railway.app.
+- The parent's Mac mini has no Xcode and 14 GB free, so builds run on GitHub Actions macOS runners (.github/workflows/ios.yml).
+- iOS can't watch other apps without Apple's Family Controls entitlement, so the app hosts YouTube itself; the parent uses Screen Time to remove Safari/YouTube app.
+
+## Deadline
+2027-01-02 (owner default: one week).
+
+## Definition of finished
+1. `swift test` in ios/TubeTimerCore passes (rules, schedule, engine).
+2. CI builds the app and UI tests pass in the iOS simulator: first-run PIN, parent PIN gate, all kid screens render, locked screen + extra time, a real YouTube video from a blocked channel gets stopped.
+3. Screenshots of every screen reviewed.
+4. A signed build uploaded to TestFlight (needs the parent's App Store Connect API key + app record), installable on the kid's iPhone.
+
+## Authority
+Owner may: write code, push to the work branch, open a PR, run CI. Needs approval: merging to main, App Store submission (public), anything paid.
+
+## Milestones
+- M1 (2026-12-26): core + app code, CI green in simulator. 
+- M2 (2026-12-27): screenshots reviewed, polish, PR open.
+- M3 (when key arrives): TestFlight build uploaded and installed.
+
+## Status
+active · Next: get CI green · On track? yes
+
+## Work in flight
+- CI run 51883024600 (first build).
+
+## Parked questions
+- App Store Connect API key (Issuer ID, Key ID, .p8) + Team ID as GitHub secrets, and creating the app record for bundle id com.tubetimer.mobile. Default: none (can't proceed to TestFlight without it). Not reversible-by-owner.
+
+## Decisions
+- 2026-12-26 owner-default: native SwiftUI + WKWebView m.youtube.com, built from main (v1.1 rules), not the version-two branch.
+- 2026-12-26 owner-default: bundle id com.tubetimer.mobile, iPhone only, iOS 16+.
+- 2026-12-26 owner-default: AI filter uses claude-haiku-5-5 (cheaper) instead of the Mac's Opus.
+
+## Later
+- Family Controls / Screen Time API integration (needs Apple entitlement request).
+- Remote control from parent's phone (phone-app branch relay).
+- App Store public release.
+
+## Pulse log
+- 2026-12-26 02:20 UTC: core engine + 15 unit tests green on Linux; iOS app, UI tests, CI workflow written; first CI run started.
