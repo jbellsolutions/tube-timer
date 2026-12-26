@@ -42,6 +42,10 @@ struct RootView: View {
                         .id(m.screenID)
                         .ignoresSafeArea()
                         .transition(.opacity)
+                    Text(m.screenReady)
+                        .font(.system(size: 1)).opacity(0.01)
+                        .accessibilityIdentifier("screenReady")
+                        .allowsHitTesting(false)
                 }
                 if let b = m.banner {
                     VStack {

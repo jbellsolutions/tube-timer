@@ -29,6 +29,7 @@ final class AppModel: ObservableObject {
     @Published var currentID: String?
     @Published var now = Date()
     @Published var parentOpen = false
+    @Published var screenReady = ""   // headline the kid screen reported once it loaded
     @Published var setupDone: Bool { didSet { defaults.set(setupDone, forKey: "setupDone") } }
 
     private(set) var screenParams: [String: Any] = [:]
@@ -245,6 +246,7 @@ final class AppModel: ObservableObject {
         p["device"] = "phone"
         screenParams = p
         screenID = UUID()
+        screenReady = ""
         screen = s
         youtube.pause()
     }
@@ -312,6 +314,7 @@ final class AppModel: ObservableObject {
     /// Messages from the HTML screens.
     func message(_ kind: String, _ value: String) {
         switch (screen, kind) {
+        case (_, "ready"): screenReady = value; return
         case (_, "parent"): parentAction(value)
         case (.nope?, "fun"):
             guard !preview, let v = pendingFun else { hideScreen(); return }

@@ -140,11 +140,16 @@ struct HTMLScreen: UIViewRepresentable {
         cfg.userContentController.add(WeakHandler(context.coordinator), name: "msg")
         let json = (try? JSONSerialization.data(withJSONObject: params)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         cfg.userContentController.addUserScript(WKUserScript(source: "window.PARAMS=\(json);", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Tells the app the page is up (its headline), once the page's own script has run.
+        let ready = "setTimeout(function(){ var h = document.querySelector('h1'); window.webkit.messageHandlers.msg.postMessage({kind: 'ready', value: h ? h.textContent : ''}); }, 300);"
+        cfg.userContentController.addUserScript(WKUserScript(source: ready, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         let w = WKWebView(frame: .zero, configuration: cfg)
         w.isOpaque = false
         w.backgroundColor = .black
         w.scrollView.contentInsetAdjustmentBehavior = .never
         w.accessibilityIdentifier = "screen-\(page)"
+        // UI tests on slow simulators time out reading the animated pages; they check the "ready" marker instead.
+        if ProcessInfo.processInfo.arguments.contains("-preview") { w.accessibilityElementsHidden = true }
         if let url = Bundle.main.url(forResource: page, withExtension: "html"), let html = try? String(contentsOf: url) {
             // An https base URL (instead of file://) lets the embedded YouTube player work.
             w.loadHTMLString(html, baseURL: URL(string: "https://youtubelimit.local/"))

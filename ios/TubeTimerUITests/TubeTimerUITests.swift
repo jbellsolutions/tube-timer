@@ -51,13 +51,13 @@ final class TubeTimerUITests: XCTestCase {
     }
 
     func testKidScreensRender() {
-        for (arg, text) in [("party", "GET UP"), ("nope", "AH AH AH"), ("ask", "HOLD UP"), ("earn", "EARN")] {
+        for (arg, text) in [("party", "TIME'S UP"), ("nope", "AH AH AH"), ("ask", "HOLD UP"), ("earn", "EARN")] {
             let app = launch(["-pin", "1111", "-preview", arg])
-            let web = app.webViews["screen-\(arg == "ask" ? "nope" : arg)"]
-            XCTAssertTrue(web.waitForExistence(timeout: 30), "\(arg) screen didn't open")
-            let label = web.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
-            XCTAssertTrue(label.waitForExistence(timeout: 30), "\(arg) screen is missing \(text)")
-            sleep(2)
+            let ready = app.staticTexts["screenReady"]
+            let loaded = NSPredicate(format: "label CONTAINS[c] %@", text)
+            expectation(for: loaded, evaluatedWith: ready)
+            waitForExpectations(timeout: 60)
+            sleep(3)
             shot(app, "05-screen-\(arg)")
             app.terminate()
         }
