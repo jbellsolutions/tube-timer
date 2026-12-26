@@ -37,7 +37,7 @@ final class TubeTimerUITests: XCTestCase {
     }
 
     func testParentControlsNeedPIN() {
-        let app = launch(["-pin", "4321"])
+        let app = launch(["-pin", "4321", "-noYouTube"])
         app.buttons["parentButton"].tap()
         let entry = app.secureTextFields["pinEntry"]
         XCTAssertTrue(entry.waitForExistence(timeout: 20))
@@ -52,7 +52,7 @@ final class TubeTimerUITests: XCTestCase {
 
     func testKidScreensRender() {
         for (arg, text) in [("party", "TIME'S UP"), ("nope", "AH AH AH"), ("ask", "HOLD UP"), ("earn", "EARN")] {
-            let app = launch(["-pin", "1111", "-preview", arg])
+            let app = launch(["-pin", "1111", "-noYouTube", "-preview", arg])
             let ready = app.staticTexts["screenReady"]
             let loaded = NSPredicate(format: "label CONTAINS[c] %@", text)
             expectation(for: loaded, evaluatedWith: ready)
@@ -64,7 +64,7 @@ final class TubeTimerUITests: XCTestCase {
     }
 
     func testLockedScreenAfterBreak() {
-        let app = launch(["-pin", "1111", "-preview", "locked"])
+        let app = launch(["-pin", "1111", "-noYouTube", "-preview", "locked"])
         XCTAssertTrue(app.staticTexts["lockReason"].waitForExistence(timeout: 20))
         shot(app, "06-locked")
         app.buttons["lockedParent"].tap()

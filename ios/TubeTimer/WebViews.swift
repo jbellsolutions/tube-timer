@@ -46,7 +46,8 @@ final class YouTubeController: NSObject, WKScriptMessageHandler, WKNavigationDel
         w.uiDelegate = self
         w.allowsBackForwardNavigationGestures = true
         w.accessibilityIdentifier = "youtube"
-        w.load(URLRequest(url: Self.home))
+        // UI tests that don't need YouTube skip loading it (keeps slow simulators responsive).
+        if !ProcessInfo.processInfo.arguments.contains("-noYouTube") { w.load(URLRequest(url: Self.home)) }
         return w
     }
 

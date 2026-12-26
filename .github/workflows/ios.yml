@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15-intel   # arm64 runners kept failing to start (capacity)
-    timeout-minutes: 75
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Core logic tests
@@ -59,8 +59,8 @@ jobs:
   testflight:
     needs: test
     if: github.event_name == 'workflow_dispatch' && inputs.testflight
-    runs-on: macos-15-intel   # arm64 runners kept failing to start (capacity)
-    timeout-minutes: 75
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project
