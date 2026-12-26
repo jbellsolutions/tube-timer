@@ -1,9 +1,9 @@
 <!-- owner-state
 status: active
 deadline_epoch: 1798855200
-last_pulse_epoch: 1798254035
-last_head: 80b4f22bf54e135d322884141d40399ebe5f79af
-work_in_flight: 0
+last_pulse_epoch: 1798290092
+last_head: 5c46d6c757e6861ebac60b0f02910af9916c2c8d
+work_in_flight: 1
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
 pulse_loop_id: ff3ce5bc-b2ab-43d1-beba-6049570af1af
