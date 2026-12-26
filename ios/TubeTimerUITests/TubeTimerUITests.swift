@@ -79,7 +79,8 @@ final class TubeTimerUITests: XCTestCase {
     }
 
     /// Real YouTube: a video from a blocked channel is stopped with the "Ah ah ah" screen.
-    func testZRealYouTubeVideoFromBlockedChannelIsStopped()   // "Z": runs last; live YouTube can leave the simulator slow {
+    // "Z": runs last, because live YouTube can leave the simulator slow.
+    func testZRealYouTubeVideoFromBlockedChannelIsStopped() {
         let app = launch(["-pin", "1111", "-blockChannels", "mrbeast", "-open", "https://m.youtube.com/watch?v=0e3GPea1Tyg"])
         let web = app.webViews["screen-nope"]
         XCTAssertTrue(web.waitForExistence(timeout: 90), "entertainment video wasn't stopped")
