@@ -73,7 +73,10 @@ final class YouTubeController: NSObject, WKScriptMessageHandler, WKNavigationDel
           if (a) {
             var name = (a.getAttribute('aria-label') || a.textContent || '').replace(/\\s+[\\d.,]+[KMB]?\\s+subscribers?.*$/i, '').trim();
             var h = (a.getAttribute('href') || '').match(/@([^/?]+)/);
-            c = [name, h ? h[1] : ''].filter(Boolean).join(' ');
+            name = name.replace(/^go to channel\\s*/i, '').trim();
+            var handle = h ? h[1] : '';
+            var same = handle && name.replace(/\\s+/g, '').toLowerCase() === handle.toLowerCase();
+            c = same || !handle ? (name || handle) : name + ' (@' + handle + ')';
           }
           return JSON.stringify({u: location.href, t: t, c: c});
         })()

@@ -274,7 +274,8 @@ final class AppModel: ObservableObject {
     func showNope(_ v: VideoInfo, mode: BlockMode, preview: Bool = false) {
         self.preview = preview
         engine.state.skin += 1
-        present(.nope(mode), ["mode": mode.rawValue, "channel": v.channel, "category": v.category, "title": v.title,
+        present(.nope(mode), ["mode": mode.rawValue, "channel": v.channel,
+                              "category": v.category.isEmpty ? (mode == .nope ? "not on the OK list" : "an entertainment video") : v.category, "title": v.title,
                               "skin": engine.state.skin, "funLeft": funLeft, "funMin": Int(engine.funLimit(Date()) / 60),
                               "canEarn": engine.canEarn, "earnMinutes": kEarnMinutes,
                               "slots": content.slots, "funWindow": schedule.funWindowText])
