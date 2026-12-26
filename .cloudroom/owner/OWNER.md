@@ -92,3 +92,4 @@ active · Next: TestFlight upload as soon as the key arrives; TestFlight waits o
 - 14:46 UTC: 6290c7a GREEN 5/5 UI; party grab shows 'Dance break ends in 0:09'. M1+M2 done and verified; M3 TestFlight waits on user (ASC key Admin, Team ID, app record OK).
 - 21:00 UTC pulse: no user reply, no repo secrets, PR #2 untouched. Nothing buildable left; M3 blocked on user. Intake defaults lock in Dec 27 9am ET.
 - 23:02 UTC pulse: gate's 'repo changed' was my own last_head format (now uses the code-only head the gate expects). No user reply, no secrets. M3 still blocked on user.
+- 23:26 UTC: Director: loop backoff on (max 24h). Idle pulses report `done`; `needs-you` only for something new for the user.
