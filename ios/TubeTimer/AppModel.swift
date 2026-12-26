@@ -333,7 +333,14 @@ final class AppModel: ObservableObject {
     /// Messages from the HTML screens.
     func message(_ kind: String, _ value: String) {
         switch (screen, kind) {
-        case (_, "ready"): screenReady = value; return
+        case (_, "ready"):
+            screenReady = value
+            // UI tests: close the preview after a while, so the test never has to read the busy animated page.
+            if preview, ProcessInfo.processInfo.arguments.contains("-closePreview") {
+                let id = screenID
+                DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in if self?.screenID == id { self?.hideScreen() } }
+            }
+            return
         case (_, "parent"): parentAction(value)
         case (.nope?, "fun"):
             guard !preview, let v = pendingFun else { hideScreen(); return }

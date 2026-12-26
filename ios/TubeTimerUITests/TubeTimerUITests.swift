@@ -52,13 +52,15 @@ final class TubeTimerUITests: XCTestCase {
 
     func testKidScreensRender() {
         for (arg, text) in [("party", "TIME'S UP"), ("nope", "AH AH AH"), ("ask", "HOLD UP"), ("earn", "EARN")] {
-            let app = launch(["-pin", "1111", "-noYouTube", "-preview", arg])
+            let app = launch(["-pin", "1111", "-noYouTube", "-closePreview", "-preview", arg])
+            // A plain screen grab doesn't query the busy animated page.
+            sleep(7)
+            let grab = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            grab.name = "05-screen-\(arg)"; grab.lifetime = .keepAlways; add(grab)
+            // The app closes the preview 10 s after the page says it loaded; then check what it reported.
             let ready = app.staticTexts["screenReady"]
-            let loaded = NSPredicate(format: "label CONTAINS[c] %@", text)
-            expectation(for: loaded, evaluatedWith: ready)
-            waitForExpectations(timeout: 60)
-            sleep(3)
-            shot(app, "05-screen-\(arg)")
+            XCTAssertTrue(ready.waitForExistence(timeout: 90), "\(arg) screen never loaded")
+            XCTAssertTrue(ready.label.localizedCaseInsensitiveContains(text), "\(arg) screen showed \(ready.label)")
             app.terminate()
         }
     }
