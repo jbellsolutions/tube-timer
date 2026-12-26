@@ -64,3 +64,4 @@ active · Next: get CI green · On track? yes
 ## Pulse log
 - 2026-12-26 02:20 UTC: core engine + 15 unit tests green on Linux; iOS app, UI tests, CI workflow written; first CI run started.
 - 2026-12-26 02:40 UTC: skills loaded; Conductor CLI unavailable → Markdown log. Pulse loop ff3ce5bc created. Intake asked (one batch). CI run 51883024600 queued for a macOS runner.
+- 2026-12-26 02:36 UTC: CI run cancelled: GitHub had no macOS arm64 runner (capacity), not a code failure. Re-ran. Plan B if it repeats: macos-15-intel runner label.
