@@ -68,6 +68,7 @@ struct RootView: View {
             PINEntryView { askPIN = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { m.parentOpen = true } }
         }
         .fullScreenCover(isPresented: $m.parentOpen) { ParentView() }
+        .onChange(of: m.active) { on in if !on { askPIN = false } }
     }
 }
 

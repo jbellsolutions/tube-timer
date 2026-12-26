@@ -49,10 +49,17 @@ final class AppModel: ObservableObject {
     private var lastTick = Date()
     private var lastReport = Date.distantPast
     private var timer: Timer?
-    private var pinFails = 0
-    private var pinBlockedUntil = Date.distantPast
+    private var lastPageRead = ""   // title|channel of the last video read from the page
+    // Saved, so force-quitting the app doesn't reset the wrong-PIN pause.
+    private var pinFails: Int {
+        get { defaults.integer(forKey: "pinFails") } set { defaults.set(newValue, forKey: "pinFails") }
+    }
+    private var pinBlockedUntil: Date {
+        get { Date(timeIntervalSince1970: defaults.double(forKey: "pinBlockedUntil")) }
+        set { defaults.set(newValue.timeIntervalSince1970, forKey: "pinBlockedUntil") }
+    }
     private let speaker = AVSpeechSynthesizer()
-    var active = true
+    @Published var active = true
 
     init() {
         let args = ProcessInfo.processInfo.arguments
@@ -84,9 +91,11 @@ final class AppModel: ObservableObject {
     func start() {
         guard timer == nil else { return }
         lastTick = Date()
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        RunLoop.main.add(t, forMode: .common)   // keeps counting while a finger is scrolling
+        timer = t
         refreshSuggestions()
         tick()
         let args = ProcessInfo.processInfo.arguments
@@ -128,11 +137,12 @@ final class AppModel: ObservableObject {
                 if let id = currentID, let v = verdicts[id] { block(v, mode: mode) }
             }
         }
-        let locked = engine.isLocked(t)
+        let locked = settings.enabled && engine.isLocked(t)
         if locked {
             youtube.setAllowed("")
             if screen == .party && !preview && t.timeIntervalSince1970 >= engine.state.partyUntil { hideScreen() }
             if case .nope = screen, !preview { hideScreen() }
+            if screen == .earn, !preview { hideScreen() }        // no untimed quiz video during a break or bedtime
         } else {
             if screen == .party && !preview { hideScreen() }
             if wasLocked { handledID = nil }                       // lock just ended: look at the page again
@@ -147,7 +157,8 @@ final class AppModel: ObservableObject {
         self.playing = playing
         if id != currentID { currentID = id; handledID = nil }
         guard let id = id else { return }
-        if !settings.enabled || !settings.filterOn { youtube.setAllowed(isLocked && settings.enabled ? "" : "*"); return }
+        if !settings.enabled { youtube.setAllowed("*"); return }
+        if !settings.filterOn { youtube.setAllowed(isLocked ? "" : "*"); return }
         guard !isLocked, screen == nil, handledID != id else { return }
         if content.allowedVideoIDs.contains(id) { allow(id); return }
         if let v = verdicts[id] { apply(v); return }
@@ -193,7 +204,7 @@ final class AppModel: ObservableObject {
             self.pending.remove(id)
             guard let v = parseWatchPage(html, id: id) else {
                 self.failedAt[id] = Date()
-                self.readFromPage(id, tries: 8)   // YouTube didn't answer (or asked "are you a bot?"): read the page itself
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.readFromPage(id, tries: 10) }   // YouTube didn't answer (or asked "are you a bot?"): read the page itself
                 return
             }
             // Ask Claude only when the simple rules can't settle it.
@@ -215,15 +226,20 @@ final class AppModel: ObservableObject {
     }
 
     /// Fallback: title and channel from the YouTube page on screen (no category). If that fails too, let it play.
-    private func readFromPage(_ id: String, tries: Int) {
+    /// YouTube changes the URL before the title and channel, so a read only counts when two in a row agree
+    /// and it isn't still showing the previous video.
+    private func readFromPage(_ id: String, tries: Int, previous: String? = nil) {
         youtube.pageInfo { [weak self] url, title, channel in
             guard let self = self, self.currentID == id, self.verdicts[id] == nil else { return }
-            if videoID(url) == id, !title.isEmpty, title != "YouTube", !channel.isEmpty {
+            let read = title + "|" + channel
+            let ok = videoID(url) == id && !title.isEmpty && title != "YouTube" && !channel.isEmpty && read != self.lastPageRead
+            if ok && read == previous {
+                self.lastPageRead = read
                 let v = VideoInfo(id: id, title: title, channel: channel, category: "")
                 self.verdicts[id] = v
                 self.apply(v)
             } else if tries > 1 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.readFromPage(id, tries: tries - 1) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.readFromPage(id, tries: tries - 1, previous: ok ? read : nil) }
             } else {
                 self.allow(id)   // can't tell what it is: like the Mac app, let it play
             }
@@ -248,6 +264,7 @@ final class AppModel: ObservableObject {
         screenID = UUID()
         screenReady = ""
         screen = s
+        youtube.exitFullScreen()
         youtube.pause()
     }
 
@@ -391,6 +408,7 @@ final class AppModel: ObservableObject {
     // MARK: helpers
 
     private func say(_ text: String, _ spoken: String) {
+        youtube.exitFullScreen()
         banner = text
         speak(spoken)
         let shown = text
@@ -406,7 +424,7 @@ final class AppModel: ObservableObject {
     func becameActive(_ on: Bool) {
         active = on
         lastTick = Date()
-        if !on { playing = false }
+        if !on { playing = false; parentOpen = false }   // parent controls close when the app leaves the screen
     }
 
     private func save() {

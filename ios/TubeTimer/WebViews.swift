@@ -45,6 +45,7 @@ final class YouTubeController: NSObject, WKScriptMessageHandler, WKNavigationDel
         w.navigationDelegate = self
         w.uiDelegate = self
         w.allowsBackForwardNavigationGestures = true
+        w.allowsLinkPreview = false
         w.accessibilityIdentifier = "youtube"
         // UI tests that don't need YouTube skip loading it (keeps slow simulators responsive).
         if !ProcessInfo.processInfo.arguments.contains("-noYouTube") { w.load(URLRequest(url: Self.home)) }
@@ -62,6 +63,8 @@ final class YouTubeController: NSObject, WKScriptMessageHandler, WKNavigationDel
     func play() { webView.evaluateJavaScript("document.querySelectorAll('video').forEach(function(v){v.play()})") }
     func load(_ url: URL) { webView.load(URLRequest(url: url)) }
     func goHome() { load(Self.home) }
+    /// Leaves full-screen video, so warnings and kid screens aren't hidden behind the player.
+    func exitFullScreen() { webView.closeAllMediaPresentations(completionHandler: nil) }
 
     /// (url, title, channel) read from the page on screen.
     func pageInfo(_ done: @escaping (String, String, String) -> Void) {
@@ -102,8 +105,9 @@ final class YouTubeController: NSObject, WKScriptMessageHandler, WKNavigationDel
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         guard action.targetFrame?.isMainFrame ?? true, let host = action.request.url?.host?.lowercased() else { return decisionHandler(.allow) }
-        let ok = ["youtube.com", "youtu.be", "google.com", "gstatic.com", "youtube-nocookie.com"]
-            .contains { host == $0 || host.hasSuffix("." + $0) }
+        // Only YouTube (plus Google's consent and sign-in pages). No Google Search or Images.
+        let ok = ["youtube.com", "youtu.be", "youtube-nocookie.com"].contains { host == $0 || host.hasSuffix("." + $0) }
+            || host == "consent.google.com" || host == "accounts.google.com"
         if ok, action.targetFrame == nil { webView.load(action.request); return decisionHandler(.cancel) }  // target=_blank
         decisionHandler(ok ? .allow : .cancel)
     }
