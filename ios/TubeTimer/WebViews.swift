@@ -62,6 +62,27 @@ final class YouTubeController: NSObject, WKScriptMessageHandler, WKNavigationDel
     func load(_ url: URL) { webView.load(URLRequest(url: url)) }
     func goHome() { load(Self.home) }
 
+    /// (url, title, channel) read from the page on screen.
+    func pageInfo(_ done: @escaping (String, String, String) -> Void) {
+        let js = """
+        (function(){
+          var t = document.title.replace(/ - YouTube$/, '').trim();
+          var a = document.querySelector('ytm-slim-owner-renderer a[href*="/@"], a.slim-owner-icon-and-title') || document.querySelector('a[href^="/@"], a[href*="youtube.com/@"]');
+          var c = '';
+          if (a) {
+            var name = (a.getAttribute('aria-label') || a.textContent || '').replace(/\\s+[\\d.,]+[KMB]?\\s+subscribers?.*$/i, '').trim();
+            var h = (a.getAttribute('href') || '').match(/@([^/?]+)/);
+            c = [name, h ? h[1] : ''].filter(Boolean).join(' ');
+          }
+          return JSON.stringify({u: location.href, t: t, c: c});
+        })()
+        """
+        webView.evaluateJavaScript(js) { result, _ in
+            let o = (result as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: String] } ?? [:]
+            done(o["u"] ?? "", o["t"] ?? "", o["c"] ?? "")
+        }
+    }
+
     nonisolated func userContentController(_ u: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any] else { return }
         let url = body["url"] as? String ?? "", id = (body["id"] as? String).flatMap { $0.isEmpty ? nil : $0 }

@@ -149,6 +149,19 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(e.state.dailySec, 0)
     }
 
+    func testParentCanEndBedtime() {
+        var e = engine()
+        _ = e.tick(now: at(21, 30), dt: 1, playing: false, videoID: nil)
+        XCTAssertTrue(e.isLocked(at(21, 30)))
+        e.addExtra(at(21, 31))
+        _ = play(&e, from: at(21, 32), seconds: 60)
+        XCTAssertFalse(e.isLocked(at(21, 33)))
+        XCTAssertEqual(e.state.dailySec, 60)
+        // Bedtime comes back the next night.
+        _ = e.tick(now: cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 21, minute: 5))!, dt: 1, playing: false, videoID: nil)
+        XCTAssertTrue(e.isLocked(cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 21, minute: 6))!))
+    }
+
     func testWeekendLimits() {
         var e = engine()
         _ = play(&e, from: at(10, weekend: true), seconds: 45 * 60)
@@ -187,7 +200,7 @@ final class CoreTests: XCTestCase {
         e.addExtra(at(10, 31))
         XCTAssertFalse(e.isLocked(at(10, 31)))
         XCTAssertEqual(e.timeLeft(at(10, 31)), 10 * 60, accuracy: 1)
-        e.resetToday()
+        e.resetToday(at(10, 31))
         XCTAssertEqual(e.state.dailySec, 0)
         XCTAssertEqual(e.timeLeft(at(10, 31)), 30 * 60)
         var off = engine(); off.settings.enabled = false

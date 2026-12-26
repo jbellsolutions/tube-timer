@@ -56,7 +56,7 @@ public struct Engine {
 
     /// Bedtime: lock until the off hours end.
     public mutating func applyBedtime(_ now: Date) {
-        guard settings.enabled, schedule.inOffHours(now) else { return }
+        guard settings.enabled, schedule.inOffHours(now), now.timeIntervalSince1970 >= state.bedtimeOffUntil else { return }
         let end = schedule.offHoursEnd(now).timeIntervalSince1970
         if state.lockedUntil < end {
             state.lockedUntil = end; state.lockIsDaily = false; state.partyUntil = 0
@@ -152,19 +152,21 @@ public struct Engine {
 
     /// Unlocks and guarantees at least 10 more minutes in both the sitting and the day.
     public mutating func addExtra(_ now: Date) {
-        endLock()
+        endLock(now)
         state.warned = false
         if state.dailySec + kExtraSec > dailyLimit(now) { state.dailyBonus += state.dailySec + kExtraSec - dailyLimit(now) }
         if state.sessionSec + kExtraSec > sessionLimit(now) { state.sessionBonus += state.sessionSec + kExtraSec - sessionLimit(now) }
     }
 
-    public mutating func endLock() {
+    /// Ends the current lock. During bedtime this also lets YouTube back on until bedtime ends.
+    public mutating func endLock(_ now: Date) {
         state.lockedUntil = 0; state.lockReason = ""; state.lockIsDaily = false; state.partyUntil = 0
+        if schedule.inOffHours(now) { state.bedtimeOffUntil = schedule.offHoursEnd(now).timeIntervalSince1970 }
     }
 
-    public mutating func resetToday() {
+    public mutating func resetToday(_ now: Date) {
         state.dailySec = 0; state.sessionSec = 0; state.dailyBonus = 0; state.sessionBonus = 0
         state.funSec = 0; state.approvedFun = []; state.funWarned = false; state.earnedToday = 0; state.warned = false
-        endLock()
+        endLock(now)
     }
 }

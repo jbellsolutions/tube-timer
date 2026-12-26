@@ -55,6 +55,7 @@ public struct DayState: Codable, Equatable {
     public var lockReason = ""
     public var lockIsDaily = false
     public var partyUntil: Double = 0
+    public var bedtimeOffUntil: Double = 0   // a parent ended tonight's bedtime early
     public var funSec: Double = 0
     public var approvedFun: [String] = []
     public var funWarned = false
@@ -73,7 +74,7 @@ public struct DayState: Codable, Equatable {
         day = v(.day, ""); dailySec = v(.dailySec, 0); sessionSec = v(.sessionSec, 0); dailyBonus = v(.dailyBonus, 0)
         sessionBonus = v(.sessionBonus, 0); lastWatch = v(.lastWatch, 0); warned = v(.warned, false)
         lockedUntil = v(.lockedUntil, 0); lockReason = v(.lockReason, ""); lockIsDaily = v(.lockIsDaily, false)
-        partyUntil = v(.partyUntil, 0); funSec = v(.funSec, 0); approvedFun = v(.approvedFun, [])
+        partyUntil = v(.partyUntil, 0); bedtimeOffUntil = v(.bedtimeOffUntil, 0); funSec = v(.funSec, 0); approvedFun = v(.approvedFun, [])
         funWarned = v(.funWarned, false); earnedToday = v(.earnedToday, 0); earnIndex = v(.earnIndex, 0)
         skin = v(.skin, 0); earnLog = v(.earnLog, []); recentBlocks = v(.recentBlocks, [])
     }

@@ -6,7 +6,7 @@ final class TubeTimerUITests: XCTestCase {
 
     func launch(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-uitest-reset", "-mute"] + args
+        app.launchArguments = ["-uitest-reset", "-mute", "-noBedtime"] + args
         app.launch()
         return app
     }

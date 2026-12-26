@@ -73,6 +73,7 @@ final class AppModel: ObservableObject {
         // Test hooks: preset a PIN and skip setup, shorten the sitting.
         if let i = args.firstIndex(of: "-pin"), i + 1 < args.count { pin = args[i + 1]; setupDone = true }
         if let i = args.firstIndex(of: "-sessionMin"), i + 1 < args.count, let m = Int(args[i + 1]) { engine.settings.sessionMin = m; engine.settings.weekendSessionMin = m }
+        if args.contains("-noBedtime") { engine.settings.offStart = 0; engine.settings.offEnd = 0 }
         if let i = args.firstIndex(of: "-blockChannels"), i + 1 < args.count { engine.settings.blockChannels = args[i + 1] }
 
         youtube.onReport = { [weak self] url, id, playing in self?.report(url: url, id: id, playing: playing) }
@@ -189,7 +190,11 @@ final class AppModel: ObservableObject {
         fetchPage("https://www.youtube.com/watch?v=\(id)") { [weak self] html in
             guard let self = self else { return }
             self.pending.remove(id)
-            guard let v = parseWatchPage(html, id: id) else { self.failedAt[id] = Date(); return }
+            guard let v = parseWatchPage(html, id: id) else {
+                self.failedAt[id] = Date()
+                self.readFromPage(id, tries: 8)   // YouTube didn't answer (or asked "are you a bot?"): read the page itself
+                return
+            }
             // Ask Claude only when the simple rules can't settle it.
             if !self.settings.apiKey.isEmpty && self.aiVerdicts[id] == nil && ruleKind(v, self.settings, self.classifyContext) == nil {
                 aiClassify(v, key: self.settings.apiKey) { kind, reason in
@@ -204,6 +209,22 @@ final class AppModel: ObservableObject {
             } else {
                 self.verdicts[id] = v
                 self.apply(v)
+            }
+        }
+    }
+
+    /// Fallback: title and channel from the YouTube page on screen (no category). If that fails too, let it play.
+    private func readFromPage(_ id: String, tries: Int) {
+        youtube.pageInfo { [weak self] url, title, channel in
+            guard let self = self, self.currentID == id, self.verdicts[id] == nil else { return }
+            if videoID(url) == id, !title.isEmpty, title != "YouTube", !channel.isEmpty {
+                let v = VideoInfo(id: id, title: title, channel: channel, category: "")
+                self.verdicts[id] = v
+                self.apply(v)
+            } else if tries > 1 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { self.readFromPage(id, tries: tries - 1) }
+            } else {
+                self.allow(id)   // can't tell what it is: like the Mac app, let it play
             }
         }
     }
@@ -337,7 +358,7 @@ final class AppModel: ObservableObject {
             engine.settings.enabled = false
             hideScreen()
         } else if screen == .party {
-            engine.endLock(); hideScreen()
+            engine.endLock(Date()); hideScreen()
         } else {
             let wasPreview = preview
             hideScreen()
@@ -358,8 +379,8 @@ final class AppModel: ObservableObject {
     // MARK: parent actions
 
     func addExtra() { engine.addExtra(Date()); hideScreen(); handledID = nil; save() }
-    func resetToday() { engine.resetToday(); hideScreen(); handledID = nil; save() }
-    func endBreak() { engine.endLock(); hideScreen(); handledID = nil; save() }
+    func resetToday() { engine.resetToday(Date()); hideScreen(); handledID = nil; save() }
+    func endBreak() { engine.endLock(Date()); hideScreen(); handledID = nil; save() }
     func settingsChanged() { verdicts.removeAll(); handledID = nil; save() }
 
     // MARK: helpers
