@@ -3,7 +3,7 @@ status: active
 deadline_epoch: 1798855200
 last_pulse_epoch: 1798254035
 last_head: 80b4f22bf54e135d322884141d40399ebe5f79af
-work_in_flight: 1
+work_in_flight: 2
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
 pulse_loop_id: ff3ce5bc-b2ab-43d1-beba-6049570af1af
@@ -42,10 +42,16 @@ Cloud, same-thread pulse loop (this thread's sandbox + branch): every 2h 8am–1
 - M3 (when key arrives): TestFlight build uploaded and installed.
 
 ## Status
-active · Next: get CI green · On track? yes
+active · Next: act on fresh-eyes review; TestFlight waits on the user's App Store Connect key · On track? yes for code; TestFlight at risk until the key arrives
+
+## Milestones status
+- M1 DONE 2026-12-26 06:25 UTC: CI run 51908009984 green: 16/16 core tests, 5/5 simulator UI tests; all 10 screenshots reviewed.
+- M2 in progress: PR #2 open (https://github.com/jbellsolutions/tube-timer/pull/2); fresh-eyes review running.
+- M3 blocked on user: App Store Connect API key + app record.
 
 ## Work in flight
-- CI run 51883024600 (first build).
+- Fresh-eyes reviewer child cr_child_05624259c1c9e15377fea472 (shared sandbox, read-only), started 06:35 UTC.
+- CI run for 'tidy channel name' commit.
 
 ## Parked questions
 - Intake (asked 2026-12-26 02:40 UTC, decide-by 2026-12-27 14:00 UTC, reversible, defaults apply): deadline 2027-01-02; TestFlight for family (not App Store); iPhone only, iOS 16+; bundle id com.tubetimer.mobile; status via Loops review + push.
@@ -73,3 +79,4 @@ active · Next: get CI green · On track? yes
 - 04:19 UTC: run 51891670799 (Intel): first-run test PASSED; kid-screens failed (20s preview auto-closed before the slow sim showed it); locked + parent tests reached screenshots; log was truncated by tail. Reviewed YouTube home + parent controls screenshots: good. Fix: pin previews in test mode, longer waits, full log artifact.
 - 05:06 UTC: run 51895813417: 3/5 UI tests PASS incl. real YouTube video from blocked channel stopped (page fallback works despite bot check), first-run, parent PIN. Kid-screens timed out reading the animated page's huge accessibility tree on slow Intel sim; locked test then couldn't relaunch. Fix: pages report a 'ready' headline marker; test previews hide web AX.
 - 06:16 UTC: Intel run 51900678992 hit the 75-min timeout: slow sim snowballed (8/9 failed, launches timed out). Intel abandoned (also unsupported by Homebrew). Back to arm64 macos-15; tests that don't need YouTube skip loading it (-noYouTube).
+- 2026-12-26 06:35 UTC: CI GREEN on arm64 (run 51908009984): 5/5 UI tests incl. real MrBeast video stopped via page fallback. Screenshots reviewed; fixed 'Go to channel MrBeast MrBeast is .' text. PR #2 opened. Fresh-eyes reviewer spawned.
