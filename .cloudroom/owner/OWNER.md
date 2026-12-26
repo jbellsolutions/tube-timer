@@ -4,9 +4,9 @@ deadline_epoch: 1798855200
 last_pulse_epoch: 1798251600
 last_head:
 work_in_flight: 1
-next_decide_by_epoch: 0
+next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
-pulse_loop_id:
+pulse_loop_id: ff3ce5bc-b2ab-43d1-beba-6049570af1af
 inbox_loop_id:
 worker_loop_ids:
 -->
@@ -30,7 +30,11 @@ A native iPhone app ("Tube Timer") the parent installs on the kid's iPhone throu
 4. A signed build uploaded to TestFlight (needs the parent's App Store Connect API key + app record), installable on the kid's iPhone.
 
 ## Authority
-Owner may: write code, push to the work branch, open a PR, run CI. Needs approval: merging to main, App Store submission (public), anything paid.
+Owner may: write code, push to the work branch, open a PR, run CI, spawn subagents.
+Parked for the user's approval: Apple Developer sign-in, creating the App Store Connect app record, TestFlight/App Store submission, merging to main, anything paid.
+
+## Heartbeat
+Cloud, same-thread pulse loop (this thread's sandbox + branch): every 2h 8am–10pm America/New_York, gated by gate.sh. Project Conductor CLI isn't reachable from this sandbox, so this file is the task log.
 
 ## Milestones
 - M1 (2026-12-26): core + app code, CI green in simulator. 
@@ -44,6 +48,7 @@ active · Next: get CI green · On track? yes
 - CI run 51883024600 (first build).
 
 ## Parked questions
+- Intake (asked 2026-12-26 02:40 UTC, decide-by 2026-12-27 14:00 UTC, reversible, defaults apply): deadline 2027-01-02; TestFlight for family (not App Store); iPhone only, iOS 16+; bundle id com.tubetimer.mobile; status via Loops review + push.
 - App Store Connect API key (Issuer ID, Key ID, .p8) + Team ID as GitHub secrets, and creating the app record for bundle id com.tubetimer.mobile. Default: none (can't proceed to TestFlight without it). Not reversible-by-owner.
 
 ## Decisions
@@ -58,3 +63,4 @@ active · Next: get CI green · On track? yes
 
 ## Pulse log
 - 2026-12-26 02:20 UTC: core engine + 15 unit tests green on Linux; iOS app, UI tests, CI workflow written; first CI run started.
+- 2026-12-26 02:40 UTC: skills loaded; Conductor CLI unavailable → Markdown log. Pulse loop ff3ce5bc created. Intake asked (one batch). CI run 51883024600 queued for a macOS runner.
