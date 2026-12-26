@@ -1,9 +1,9 @@
 <!-- owner-state
 status: active
 deadline_epoch: 1798855200
-last_pulse_epoch: 1798294239
+last_pulse_epoch: 1798295349
 last_head: 3a37cef9463d62fdbcb553d1ae1f66bd49422d2c
-work_in_flight: 1
+work_in_flight: 0
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
 pulse_loop_id: ff3ce5bc-b2ab-43d1-beba-6049570af1af
@@ -88,3 +88,4 @@ active · Next: TestFlight upload as soon as the key arrives; TestFlight waits o
 - 13:17 UTC: run 51951384706: 5/6 attempts fine; party screen flaked (its live YouTube music iframe). Tests w/o YouTube now use the chiptune.
 - 13:52 UTC: run 51953173010: party preview still froze AX snapshots (app unresponsive to queries ~57s) → cascade. Tests now close previews 10 s after ready and use plain screen grabs.
 - 14:10 UTC: c1b524e GREEN: 5/5 UI tests on first attempt + 16/16 core. Nope/ask/earn grabs look right on iPhone 17e (earn embed shows YouTube's bot check from CI's IP only). Party grab was blank (cold WebKit at 7 s; test still verified TIME'S UP) → 3a37cef adds a second grab at 10 s. App code done; only M3 TestFlight left, waiting on user.
+- 14:29 UTC: 3a37cef GREEN 5/5 UI. Party grab now renders (Chicken chiptune, TIME'S UP, activities). Phone wording fixed: 'Phone unlocks in' → 'Dance break ends in' (app can't lock the phone). Waiting on user for M3.

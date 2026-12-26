@@ -205,7 +205,7 @@ const clock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600
   return h ? h+"h "+String(m).padStart(2,"0")+"m" : m+":"+x; };
 function tick(){
   const now = Date.now()/1000, left = P.partyUntil - now;
-  count.textContent = left > 0 ? (P.device === "phone" ? "Phone" : "Computer") + " unlocks in " + clock(left) : "Break's over! 🎉";
+  count.textContent = left > 0 ? (P.device === "phone" ? "Dance break ends in " : "Computer unlocks in ") + clock(left) : "Break's over! 🎉";
   sub.textContent = P.daily ? "YouTube is done for today 🌙"
     : (P.until - P.partyUntil > 5 && P.until > now) ? "YouTube unlocks in " + clock(P.until - now) : "";
 }
