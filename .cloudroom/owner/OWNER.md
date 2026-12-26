@@ -69,3 +69,4 @@ active · Next: get CI green · On track? yes
 - 2026-12-26 03:00 UTC pulse: CI run 51886880106 in progress (CI wake set). Wrote ios/README.md. Next: verify UI tests + screenshots.
 - 03:03 UTC: run 51886880106 cancelled by my README push (concurrency). Waiting on 51887442773. Lesson: ignore *.md in workflow paths.
 - 03:16 UTC: run 51887442773 never got an arm64 runner (2nd capacity failure). Switched to macos-15-intel, ignore *.md.
+- 03:39 UTC: Intel run 51889188711: build OK, 16/16 core tests pass; UI runner timed out waiting for accessibility (slow sim). Added sim pre-boot, build-for-testing split, retry once.

@@ -34,8 +34,13 @@ jobs:
           set -o pipefail
           SIM=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 16")))')
           echo "Simulator: $SIM"
-          xcodebuild test -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" \
-            -resultBundlePath ../TestResults.xcresult CODE_SIGNING_ALLOWED=NO | tail -200
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          sleep 20   # let the simulator settle before UI tests (slow Intel runners)
+          xcodebuild build-for-testing -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO | tail -20
+          xcodebuild test-without-building -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" \
+            -resultBundlePath ../TestResults.xcresult \
+            -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO | tail -200
       - name: Export screenshots
         if: always()
         run: |
