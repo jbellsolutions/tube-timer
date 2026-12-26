@@ -1,8 +1,8 @@
 <!-- owner-state
 status: active
 deadline_epoch: 1798855200
-last_pulse_epoch: 1798290092
-last_head: 5c46d6c757e6861ebac60b0f02910af9916c2c8d
+last_pulse_epoch: 1798294239
+last_head: 3a37cef9463d62fdbcb553d1ae1f66bd49422d2c
 work_in_flight: 1
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
@@ -87,3 +87,4 @@ active · Next: TestFlight upload as soon as the key arrives; TestFlight waits o
 - 2026-12-26 13:05 UTC pulse: no user reply yet. Run 51911450965 (workflow-only change) flaked: simulator couldn't quit the app after the live-YouTube test, next launch timed out (same code passed in 51909577000). Renamed real-video test so it runs last. Waiting on user for App Store Connect key.
 - 13:17 UTC: run 51951384706: 5/6 attempts fine; party screen flaked (its live YouTube music iframe). Tests w/o YouTube now use the chiptune.
 - 13:52 UTC: run 51953173010: party preview still froze AX snapshots (app unresponsive to queries ~57s) → cascade. Tests now close previews 10 s after ready and use plain screen grabs.
+- 14:10 UTC: c1b524e GREEN: 5/5 UI tests on first attempt + 16/16 core. Nope/ask/earn grabs look right on iPhone 17e (earn embed shows YouTube's bot check from CI's IP only). Party grab was blank (cold WebKit at 7 s; test still verified TIME'S UP) → 3a37cef adds a second grab at 10 s. App code done; only M3 TestFlight left, waiting on user.
