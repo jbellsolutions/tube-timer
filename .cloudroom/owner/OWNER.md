@@ -1,8 +1,8 @@
 <!-- owner-state
 status: active
 deadline_epoch: 1798855200
-last_pulse_epoch: 1798251600
-last_head:
+last_pulse_epoch: 1798254035
+last_head: 80b4f22bf54e135d322884141d40399ebe5f79af
 work_in_flight: 1
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
@@ -66,3 +66,4 @@ active · Next: get CI green · On track? yes
 - 2026-12-26 02:40 UTC: skills loaded; Conductor CLI unavailable → Markdown log. Pulse loop ff3ce5bc created. Intake asked (one batch). CI run 51883024600 queued for a macOS runner.
 - 2026-12-26 02:36 UTC: CI run cancelled: GitHub had no macOS arm64 runner (capacity), not a code failure. Re-ran. Plan B if it repeats: macos-15-intel runner label.
 - 2026-12-26 03:00 UTC: CI re-run got a runner. App BUILDS in Xcode; 15/15 core tests pass on macOS. UI tests: 1/5 passed (kid screens render, screenshots reviewed: good). The other 4 failed because the UTC simulator was inside bedtime (correct lock), and YouTube showed GitHub's IP a bot check. CI was falsely green (piped to tail) → added pipefail. Found + fixed real bug: a parent couldn't end bedtime early (re-locked next tick; Mac has the same flaw). Added page-reading fallback for video info. Pushed 9b08bb2; waiting on CI.
+- 2026-12-26 03:00 UTC pulse: CI run 51886880106 in progress (CI wake set). Wrote ios/README.md. Next: verify UI tests + screenshots.
