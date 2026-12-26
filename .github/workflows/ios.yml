@@ -2,9 +2,9 @@ name: iPhone app
 
 on:
   push:
-    paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml", "!**/*.md"]
   pull_request:
-    paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml", "!**/*.md"]
   workflow_dispatch:
     inputs:
       testflight:
@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-15-intel   # arm64 runners kept failing to start (capacity)
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Core logic tests
@@ -51,8 +51,8 @@ jobs:
   testflight:
     needs: test
     if: github.event_name == 'workflow_dispatch' && inputs.testflight
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: macos-15-intel   # arm64 runners kept failing to start (capacity)
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Generate Xcode project
