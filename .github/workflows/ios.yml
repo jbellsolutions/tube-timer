@@ -3,8 +3,6 @@ name: iPhone app
 on:
   push:
     paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml", "!**/*.md"]
-  pull_request:
-    paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml", "!**/*.md"]
   workflow_dispatch:
     inputs:
       testflight:

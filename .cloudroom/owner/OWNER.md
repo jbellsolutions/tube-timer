@@ -3,7 +3,7 @@ status: active
 deadline_epoch: 1798855200
 last_pulse_epoch: 1798254035
 last_head: 80b4f22bf54e135d322884141d40399ebe5f79af
-work_in_flight: 1
+work_in_flight: 0
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
 pulse_loop_id: ff3ce5bc-b2ab-43d1-beba-6049570af1af
@@ -42,15 +42,15 @@ Cloud, same-thread pulse loop (this thread's sandbox + branch): every 2h 8am–1
 - M3 (when key arrives): TestFlight build uploaded and installed.
 
 ## Status
-active · Next: act on fresh-eyes review; TestFlight waits on the user's App Store Connect key · On track? yes for code; TestFlight at risk until the key arrives
+active · Next: TestFlight upload as soon as the key arrives; TestFlight waits on the user's App Store Connect key · On track? yes for code; TestFlight at risk until the key arrives
 
 ## Milestones status
 - M1 DONE 2026-12-26 06:25 UTC: CI run 51908009984 green: 16/16 core tests, 5/5 simulator UI tests; all 10 screenshots reviewed.
-- M2 in progress: PR #2 open (https://github.com/jbellsolutions/tube-timer/pull/2); fresh-eyes review running.
+- M2 DONE 2026-12-26 06:50 UTC: PR #2 open; fresh-eyes review's 12 findings fixed; CI run 51909577000 green on macos-26/Xcode 26.6 (16/16 core, 5/5 UI, privacy manifest in bundle); screenshots re-reviewed.
 - M3 blocked on user: App Store Connect API key + app record.
 
 ## Work in flight
-- CI run for 'tidy channel name' commit.
+- none (code complete; TestFlight waits on the user)
 
 ## Parked questions
 - TestFlight age rule (raised by review): testers need their own Apple Account and Apple sets age limits; the kid may be under 13. Default: install via the parent's Apple Account in the TestFlight app on the kid's phone. Ad hoc install is the fallback. Reversible; tell the user.
@@ -83,3 +83,4 @@ active · Next: act on fresh-eyes review; TestFlight waits on the user's App Sto
 - 06:16 UTC: Intel run 51900678992 hit the 75-min timeout: slow sim snowballed (8/9 failed, launches timed out). Intel abandoned (also unsupported by Homebrew). Back to arm64 macos-15; tests that don't need YouTube skip loading it (-noYouTube).
 - 2026-12-26 06:35 UTC: CI GREEN on arm64 (run 51908009984): 5/5 UI tests incl. real MrBeast video stopped via page fallback. Screenshots reviewed; fixed 'Go to channel MrBeast MrBeast is .' text. PR #2 opened. Fresh-eyes reviewer spawned.
 - 2026-12-26 06:55 UTC: Fresh-eyes review returned 12 findings, all checked against the code and fixed: timer stopped while scrolling, google.com escape hatch, Off still paused videos during locks, quiz survived bedtime, parent controls stayed open in background, PIN lockout reset on force-quit, fallback could read the previous video, full-screen hid kid screens, missing PrivacyInfo.xcprivacy, Xcode 16 SDK too old for upload (→ macos-26/Xcode 26.6), archive signing (→ unsigned archive + cloud signing at export, key needs Admin). CI running on fb376dc.
+- 2026-12-26 06:55 UTC: review fixes verified green on Xcode 26 (run 51909577000). Removed duplicate pull_request trigger. Only M3 (TestFlight) left, gated on user's App Store Connect key (Admin) + app record approval.
