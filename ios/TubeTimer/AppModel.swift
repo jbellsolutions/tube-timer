@@ -281,7 +281,8 @@ final class AppModel: ObservableObject {
             "partyUntil": preview ? t + 20 : engine.state.partyUntil,
             "reason": preview ? "This is just a preview. It closes by itself in 20 seconds." : engine.state.lockReason,
             "daily": preview ? false : engine.state.lockIsDaily,
-            "songs": content.songs.shuffled(),
+            // Tests without YouTube use the built-in chiptune (live YouTube music slows the CI simulator).
+            "songs": ProcessInfo.processInfo.arguments.contains("-noYouTube") ? [] : content.songs.shuffled(),
             "musicSeconds": kPartyMusicSeconds,
         ])
         let pinned = ProcessInfo.processInfo.arguments.contains("-preview")   // screenshots/tests: keep it up
