@@ -1,8 +1,8 @@
 <!-- owner-state
 status: active
 deadline_epoch: 1798855200
-last_pulse_epoch: 1798318856
-last_head: 7a8cc3178039d66e7be30c278052f7fde4237f59
+last_pulse_epoch: 1798326155
+last_head: 6290c7a07673751d16c09dc8702063e065468aab
 work_in_flight: 0
 next_decide_by_epoch: 1798898400
 max_quiet_hours: 6
@@ -91,3 +91,4 @@ active · Next: TestFlight upload as soon as the key arrives; TestFlight waits o
 - 14:29 UTC: 3a37cef GREEN 5/5 UI. Party grab now renders (Chicken chiptune, TIME'S UP, activities). Phone wording fixed: 'Phone unlocks in' → 'Dance break ends in' (app can't lock the phone). Waiting on user for M3.
 - 14:46 UTC: 6290c7a GREEN 5/5 UI; party grab shows 'Dance break ends in 0:09'. M1+M2 done and verified; M3 TestFlight waits on user (ASC key Admin, Team ID, app record OK).
 - 21:00 UTC pulse: no user reply, no repo secrets, PR #2 untouched. Nothing buildable left; M3 blocked on user. Intake defaults lock in Dec 27 9am ET.
+- 23:02 UTC pulse: gate's 'repo changed' was my own last_head format (now uses the code-only head the gate expects). No user reply, no secrets. M3 still blocked on user.
