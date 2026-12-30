@@ -1,7 +1,7 @@
 <!-- owner-state
 status: active
 deadline_epoch: 1798855200
-last_pulse_epoch: 1798549349
+last_pulse_epoch: 1798635813
 last_head: 6290c7a07673751d16c09dc8702063e065468aab
 work_in_flight: 0
 next_decide_by_epoch: 1798898400
@@ -96,3 +96,4 @@ active · Next: TestFlight upload as soon as the key arrives; TestFlight waits o
 - 12-27 13:00 UTC pulse: idle. No reply, no secrets, PR #2 open. Next pulse in 24h.
 - 12-28 13:01 UTC pulse: idle. Intake decide-by (Dec 27 9am ET) passed with no reply, so defaults now hold: TestFlight family-only, deadline Jan 2, iPhone iOS 16+, rules from main. No secrets, PR #2 open.
 - 12-29 13:02 UTC pulse: idle. No reply, no secrets, PR #2 open. 84h to deadline.
+- 12-30 13:03 UTC pulse: no reply, no secrets. 60h to deadline: M3 slips past Jan 2 unless the TestFlight items arrive by Jan 1 (build+upload+processing ~1-2h). Flagged once as needs-you.
