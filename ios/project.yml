@@ -1,0 +1,79 @@
+# XcodeGen spec. Generate the Xcode project with: cd ios && xcodegen
+name: TubeTimer
+options:
+  bundleIdPrefix: com.tubetimer
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  TubeTimerCore:
+    path: TubeTimerCore
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+targets:
+  TubeTimer:
+    type: application
+    platform: iOS
+    sources:
+      - path: TubeTimer
+      - path: ../app/party.html
+        buildPhase: resources
+      - path: ../app/nope.html
+        buildPhase: resources
+      - path: ../app/earn.html
+        buildPhase: resources
+      - path: ../app/content/suggestions.json
+        buildPhase: resources
+      - path: ../app/content/challenges.json
+        buildPhase: resources
+      - path: ../app/content/party-songs.json
+        buildPhase: resources
+    dependencies:
+      - package: TubeTimerCore
+    info:
+      path: TubeTimer/Info.plist
+      properties:
+        CFBundleDisplayName: Tube Timer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.education
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: true
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tubetimer.mobile
+        PRODUCT_NAME: Tube Timer
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+  TubeTimerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TubeTimerUITests
+    dependencies:
+      - target: TubeTimer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tubetimer.mobile.uitests
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  TubeTimer:
+    build:
+      targets:
+        TubeTimer: all
+    test:
+      targets:
+        - TubeTimerUITests

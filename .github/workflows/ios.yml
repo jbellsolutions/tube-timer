@@ -1,0 +1,98 @@
+name: iPhone app
+
+on:
+  push:
+    paths: ["ios/**", "app/*.html", "app/content/**", ".github/workflows/ios.yml", "!**/*.md"]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: "Upload a build to TestFlight"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26   # Xcode 26: App Store Connect requires the iOS 26 SDK
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core logic tests
+        working-directory: ios/TubeTimerCore
+        run: swift test
+      - name: Generate Xcode project
+        working-directory: ios
+        run: brew install xcodegen && xcodegen
+      - name: Build and run UI tests in the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone") and "Pro" not in x["name"]))')
+          echo "Simulator: $SIM"
+          xcrun simctl boot "$SIM" || true
+          xcrun simctl bootstatus "$SIM" -b
+          sleep 20   # let the simulator settle before UI tests (slow Intel runners)
+          xcodebuild build-for-testing -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" -derivedDataPath ../DerivedData CODE_SIGNING_ALLOWED=NO | tail -20
+          test -f "../DerivedData/Build/Products/Debug-iphonesimulator/Tube Timer.app/PrivacyInfo.xcprivacy" || { echo "PrivacyInfo.xcprivacy missing from the app"; exit 1; }
+          xcodebuild test-without-building -project TubeTimer.xcodeproj -scheme TubeTimer -destination "id=$SIM" -derivedDataPath ../DerivedData \
+            -resultBundlePath ../TestResults.xcresult \
+            -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO \
+            | tee ../xcodebuild.log | grep -E "Test Case .*(passed|failed)|error:|\*\* |Failing tests|^\s+TubeTimer"
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          ls screenshots | head -50
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            screenshots
+            xcodebuild.log
+
+  testflight:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    runs-on: macos-26   # Xcode 26: App Store Connect requires the iOS 26 SDK
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        working-directory: ios
+        run: brew install xcodegen && xcodegen
+      - name: Archive and upload to TestFlight
+        working-directory: ios
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          KEY_PATH="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          printf '%s' "$KEY_P8" > "$KEY_PATH"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID")
+          BUILD=$(( ${{ github.run_number }} + 100 ))
+          xcodebuild archive -project TubeTimer.xcodeproj -scheme TubeTimer -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/TubeTimer.xcarchive" DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD" \
+            CODE_SIGNING_ALLOWED=NO | tail -50   # signed at export with Apple's cloud signing (no devices or dev certs needed)
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/TubeTimer.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" | tail -50
+          set -o pipefail
+          echo "Uploaded build $BUILD to App Store Connect. It shows in TestFlight after Apple finishes processing (5-30 min)."

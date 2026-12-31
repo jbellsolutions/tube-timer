@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Ah ah ah!</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Ah ah ah!</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:"Menlo","Courier New",monospace;
@@ -58,6 +58,19 @@ h1{margin:0;font-size:clamp(56px,8vw,120px);color:#ff2a4d;text-shadow:5px 5px 0 
 .pb #pinMsg{min-height:18px;color:#c00;font-weight:700}
 .pb button{font:700 14px "Menlo",monospace;padding:9px 12px;border:3px solid #111;background:#ffd000;color:#111;cursor:pointer;box-shadow:3px 3px 0 #000}
 .pb button.alt{background:#eee}
+
+/* Phones (the iPhone app) */
+@media (max-width:700px){
+  #wrap{flex-direction:column;justify-content:flex-start;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:max(16px,env(safe-area-inset-top)) 14px 80px}
+  #guyBox{flex-direction:row;gap:10px}#costume{font-size:12px}
+  #right{max-width:100%;gap:10px}
+  h1{font-size:46px;text-align:center}#magic{font-size:18px;text-align:center}#why{font-size:14px}
+  #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #ask{flex-direction:column}#ask button,#earn,#more{width:100%;font-size:16px;padding:12px}
+  #matrix{font-size:16px}
+  #parentBtn{bottom:max(14px,env(safe-area-inset-bottom))}
+}
 </style></head>
 <body>
 <div id="matrix"></div><div id="scan"></div><div id="alarm"></div>
@@ -181,7 +194,7 @@ function svg(g, px){
 }
 
 const skin = SKINS[((P.skin % SKINS.length) + SKINS.length) % SKINS.length];
-const px = Math.max(6, Math.min(14, Math.floor(innerHeight * 0.62 / H)));
+const px = innerWidth < 700 ? 4 : Math.max(6, Math.min(14, Math.floor(innerHeight * 0.62 / H)));
 const guy = document.getElementById("guy");
 guy.style.width = W*px + "px"; guy.style.height = H*px + "px";
 guy.innerHTML = svg(drawGuy(skin), px) + `<div id="arm" style="left:${23*px}px;top:${8*px}px">${svg(drawForearm(skin), px)}</div>`;
@@ -211,7 +224,7 @@ if (P.mode === "ask") {
   $("why").innerHTML = `${what}<br>That's an entertainment video. Fun time is <b>${esc(P.funWindow)}</b> on school days. ` +
     `Right now, learning videos are OK: <b>science, space, math, reading, music and piano</b>. 🚀➗📚🎹`;
 } else {
-  $("why").innerHTML = `${what}<br>On this computer, YouTube is for <b>science, space, math, reading, music and piano</b>. 🚀➗📚🎹`;
+  $("why").innerHTML = `${what}<br>On this ${P.device === "phone" ? "phone" : "computer"}, YouTube is for <b>science, space, math, reading, music and piano</b>. 🚀➗📚🎹`;
 }
 
 if (P.canEarn && (P.mode === "funover" || P.mode === "notnow")) {

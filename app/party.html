@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Get up!</title>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Get up!</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#1a0b2e;color:#fff;
@@ -69,6 +69,19 @@ h1{font-size:clamp(48px,9vw,120px);margin:0;letter-spacing:4px;color:#ffd000;
 @keyframes flap{50%{transform:translateY(-10px)}}
 .drop{position:fixed;top:-60px;z-index:2;font-size:38px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Phones (the iPhone app) */
+@media (max-width:700px){
+  #tv{left:50%;right:auto;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top))}
+  #tv iframe{width:62vw}#tv .now{max-width:62vw}
+  #stage{justify-content:flex-start;padding:calc(62vw*9/16 + 110px) 12px 0}
+  h1{font-size:44px;letter-spacing:2px;text-shadow:4px 4px 0 #c21807,8px 8px 0 #000}
+  #row{gap:12px;margin:8px 0}#name{font-size:14px}
+  #bubble{font-size:17px;padding:12px 14px;border-width:4px}#bubble:before{left:-22px;top:24px;border-width:10px}
+  .tag{font-size:13px;padding:5px 8px;border-width:3px}#tags{gap:6px}
+  #reason{font-size:14px}#count{font-size:20px}#sub{font-size:14px}
+  #parentBtn{bottom:max(14px,env(safe-area-inset-bottom))}
+}
 </style></head>
 <body>
 <div id="disco"></div><div id="vignette"></div>
@@ -152,7 +165,7 @@ const MILO_BODY = [
 const MILO_ARM = ["GGGG","GGGG","GGGG","SSSS","SSSS","SSSS","SSSS","SSSS","SSSS","SSSS","SSSS","SSSS"];
 const MPAL = {H:"#3b2412",S:"#e0a77a",N:"#c98b5f",E:"#fff",K:"#1f7a3d",M:"#8a3b2b",G:"#2fae4f",L:"#9dff9d",B:"#3a2a1a",P:"#2c3e91",D:"#555"};
 
-const mpx = Math.max(6, Math.min(10, Math.round(innerHeight/110)));
+const mpx = innerWidth < 700 ? 4 : Math.max(6, Math.min(10, Math.round(innerHeight/110)));
 const milo = document.getElementById("milo");
 milo.style.width = 16*mpx+"px"; milo.style.height = 32*mpx+"px";
 milo.innerHTML = sprite(MILO_BODY, MPAL, mpx)
@@ -192,7 +205,7 @@ const clock = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600
   return h ? h+"h "+String(m).padStart(2,"0")+"m" : m+":"+x; };
 function tick(){
   const now = Date.now()/1000, left = P.partyUntil - now;
-  count.textContent = left > 0 ? "Computer unlocks in " + clock(left) : "Break's over! 🎉";
+  count.textContent = left > 0 ? (P.device === "phone" ? "Dance break ends in " : "Computer unlocks in ") + clock(left) : "Break's over! 🎉";
   sub.textContent = P.daily ? "YouTube is done for today 🌙"
     : (P.until - P.partyUntil > 5 && P.until > now) ? "YouTube unlocks in " + clock(P.until - now) : "";
 }
